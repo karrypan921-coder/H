@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>打猎产品线全景画板 · 深度优化版</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0f11;
+    --surface: #16181c;
+    --surface2: #1e2128;
+    --border: rgba(255,255,255,0.07);
+    --text: #e8e9ec;
+    --text-muted: #6b7280;
+    --text-dim: #9ca3af;
+
+    --gun:    #e84040;
+    --gun-bg: rgba(232,64,64,0.08);
+    --optic:  #3b82f6;
+    --optic-bg: rgba(59,130,246,0.08);
+    --apparel:#16a34a;
+    --apparel-bg: rgba(22,163,74,0.08);
+    --bow:    #9333ea;
+    --bow-bg: rgba(147,51,234,0.08);
+    --field:  #b45309;
+    --field-bg: rgba(180,83,9,0.08);
+    --tech:   #0891b2;
+    --tech-bg: rgba(8,145,178,0.08);
+    --process:#ea580c;
+    --process-bg: rgba(234,88,12,0.08);
+    --safety: #dc2626;
+    --safety-bg: rgba(220,38,38,0.08);
+    --decoy:  #65a30d;
+    --decoy-bg: rgba(101,163,13,0.08);
+    --camp:   #0f766e;
+    --camp-bg: rgba(15,118,110,0.08);
+    --dog:    #c2410c;
+    --dog-bg: rgba(194,65,12,0.08);
+    --legal:  #475569;
+    --legal-bg: rgba(71,85,105,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(14,15,17,0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .header-icon {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, #e84040, #b91c1c);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .header-icon svg { width: 20px; height: 20px; fill: white; }
+
+  .header-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .header-subtitle {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .header-badge {
+    padding: 4px 10px;
+    background: var(--gun-bg);
+    border: 1px solid rgba(232,64,64,0.2);
+    border-radius: 20px;
+    color: var(--gun);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+
+  .hero {
+    padding: 56px 48px 0;
+    position: relative;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 48px;
+  }
+
+  .hero-stat {
+    background: var(--surface);
+    padding: 28px 32px;
+    text-align: center;
+  }
+
+  .hero-stat-num {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 48px;
+    font-weight: 900;
+    line-height: 1;
+    background: linear-gradient(135deg, #e8e9ec 0%, #6b7280 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .hero-stat-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .mindmap-section {
+    padding: 0 48px 48px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-family: 'JetBrains Mono', monospace;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-label::before {
+    content: '';
+    width: 24px;
+    height: 1px;
+    background: var(--text-muted);
+  }
+
+  .mindmap-center {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    margin-bottom: 4px;
+  }
+
+  .mindmap-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 28px;
+    font-weight: 900;
+    text-align: center;
+    margin-bottom: 32px;
+    letter-spacing: 0.04em;
+  }
+
+  .mindmap-title span {
+    background: linear-gradient(90deg, #e84040, #f97316, #eab308);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .cat-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 12px;
+  }
+
+  .cat-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+  }
+
+  .cat-pill:hover { transform: translateY(-2px); }
+  .cat-pill .dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  .board {
+    padding: 0 48px 80px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+  }
+
+  .cat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+    animation: fadeUp 0.6s ease forwards;
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  .cat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .cat-card:nth-child(1)  { animation-delay: 0.05s; }
+  .cat-card:nth-child(2)  { animation-delay: 0.10s; }
+  .cat-card:nth-child(3)  { animation-delay: 0.15s; }
+  .cat-card:nth-child(4)  { animation-delay: 0.20s; }
+  .cat-card:nth-child(5)  { animation-delay: 0.25s; }
+  .cat-card:nth-child(6)  { animation-delay: 0.30s; }
+  .cat-card:nth-child(7)  { animation-delay: 0.35s; }
+  .cat-card:nth-child(8)  { animation-delay: 0.40s; }
+  .cat-card:nth-child(9)  { animation-delay: 0.45s; }
+  .cat-card:nth-child(10) { animation-delay: 0.50s; }
+  .cat-card:nth-child(11) { animation-delay: 0.55s; }
+  .cat-card:nth-child(12) { animation-delay: 0.60s; }
+
+  .cat-header {
+    padding: 20px 22px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .cat-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .cat-icon svg { width: 22px; height: 22px; }
+
+  .cat-name {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 4px;
+  }
+
+  .cat-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .cat-count {
+    margin-left: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .cat-body { padding: 16px 22px 20px; }
+
+  .subcat {
+    margin-bottom: 16px;
+  }
+
+  .subcat:last-child { margin-bottom: 0; }
+
+  .subcat-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .subcat-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .product-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .product-tag {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 400;
+    transition: all 0.15s;
+    cursor: default;
+    border: 1px solid transparent;
+    line-height: 1.4;
+  }
+
+  .product-tag:hover {
+    transform: scale(1.05);
+    border-color: currentColor;
+  }
+
+  .cat-card.wide { grid-column: span 2; }
+  .cat-card.full { grid-column: span 3; }
+
+  .flow-section {
+    padding: 0 48px 48px;
+  }
+
+  .flow-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .flow-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .flow-step {
+    padding: 24px 20px;
+    border-right: 1px solid var(--border);
+    position: relative;
+  }
+
+  .flow-step:last-child { border-right: none; }
+
+  .flow-step-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    letter-spacing: 0.08em;
+  }
+
+  .flow-step-name {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .flow-step-items {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .flow-item {
+    font-size: 11px;
+    color: var(--text-dim);
+    padding-left: 10px;
+    position: relative;
+    line-height: 1.5;
+  }
+
+  .flow-item::before {
+    content: '-';
+    position: absolute;
+    left: 0;
+    color: var(--text-muted);
+  }
+
+  .flow-step::after {
+    content: '';
+    position: absolute;
+    right: -9px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0;
+    height: 0;
+    border-top: 8px solid transparent;
+    border-bottom: 8px solid transparent;
+    border-left: 8px solid var(--surface2);
+    z-index: 2;
+  }
+
+  .flow-step:last-child::after { display: none; }
+
+  .theme-gun    { --c: var(--gun);    --cbg: var(--gun-bg);    }
+  .theme-optic  { --c: var(--optic);  --cbg: var(--optic-bg);  }
+  .theme-apparel{ --c: var(--apparel);--cbg: var(--apparel-bg);}
+  .theme-bow    { --c: var(--bow);    --cbg: var(--bow-bg);    }
+  .theme-field  { --c: var(--field);  --cbg: var(--field-bg);  }
+  .theme-tech   { --c: var(--tech);   --cbg: var(--tech-bg);   }
+  .theme-process{ --c: var(--process);--cbg: var(--process-bg);}
+  .theme-safety { --c: var(--safety); --cbg: var(--safety-bg); }
+  .theme-decoy  { --c: var(--decoy);  --cbg: var(--decoy-bg);  }
+  .theme-camp   { --c: var(--camp);   --cbg: var(--camp-bg);   }
+  .theme-dog    { --c: var(--dog);    --cbg: var(--dog-bg);    }
+  .theme-legal  { --c: var(--legal);  --cbg: var(--legal-bg);  }
+
+  .cat-card .cat-icon { background: var(--cbg); }
+  .cat-card .cat-icon svg { stroke: var(--c); fill: none; }
+  .cat-card .cat-count { color: var(--c); }
+  .cat-card .subcat-title { color: var(--c); opacity: 0.8; }
+  .cat-card .product-tag { background: var(--cbg); color: var(--c); }
+  .cat-card .cat-header { border-bottom-color: rgba(255,255,255,0.05); }
+  .cat-card { border-top: 2px solid var(--c); }
+
+  .cat-pill.theme-gun    { background: var(--gun-bg);    color: var(--gun);    border-color: rgba(232,64,64,0.2);   }
+  .cat-pill.theme-optic  { background: var(--optic-bg);  color: var(--optic);  border-color: rgba(59,130,246,0.2);  }
+  .cat-pill.theme-apparel{ background: var(--apparel-bg);color: var(--apparel);border-color: rgba(22,163,74,0.2);   }
+  .cat-pill.theme-bow    { background: var(--bow-bg);    color: var(--bow);    border-color: rgba(147,51,234,0.2);  }
+  .cat-pill.theme-field  { background: var(--field-bg);  color: var(--field);  border-color: rgba(180,83,9,0.2);    }
+  .cat-pill.theme-tech   { background: var(--tech-bg);   color: var(--tech);   border-color: rgba(8,145,178,0.2);   }
+  .cat-pill.theme-process{ background: var(--process-bg);color: var(--process);border-color: rgba(234,88,12,0.2);   }
+  .cat-pill.theme-safety { background: var(--safety-bg); color: var(--safety); border-color: rgba(220,38,38,0.2);   }
+  .cat-pill.theme-decoy  { background: var(--decoy-bg);  color: var(--decoy);  border-color: rgba(101,163,13,0.2);  }
+  .cat-pill.theme-camp   { background: var(--camp-bg);   color: var(--camp);   border-color: rgba(15,118,110,0.2);  }
+  .cat-pill.theme-dog    { background: var(--dog-bg);    color: var(--dog);    border-color: rgba(194,65,12,0.2);   }
+  .cat-pill.theme-legal  { background: var(--legal-bg);  color: var(--legal);  border-color: rgba(71,85,105,0.2);   }
+
+  .cat-pill .dot.theme-gun    { background: var(--gun); }
+  .cat-pill .dot.theme-optic  { background: var(--optic); }
+  .cat-pill .dot.theme-apparel{ background: var(--apparel); }
+  .cat-pill .dot.theme-bow    { background: var(--bow); }
+  .cat-pill .dot.theme-field  { background: var(--field); }
+  .cat-pill .dot.theme-tech   { background: var(--tech); }
+  .cat-pill .dot.theme-process{ background: var(--process); }
+  .cat-pill .dot.theme-safety { background: var(--safety); }
+  .cat-pill .dot.theme-decoy  { background: var(--decoy); }
+  .cat-pill .dot.theme-camp   { background: var(--camp); }
+  .cat-pill .dot.theme-dog    { background: var(--dog); }
+  .cat-pill .dot.theme-legal  { background: var(--legal); }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 0 48px 40px;
+  }
+
+  .footer {
+    border-top: 1px solid var(--border);
+    padding: 24px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .footer-dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .footer-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 3px; }
+
+  .legend {
+    padding: 0 48px 32px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .legend-title {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    margin-right: 8px;
+    letter-spacing: 0.06em;
+  }
+
+  @media (max-width: 1100px) {
+    .board { grid-template-columns: 1fr 1fr; padding: 0 24px 60px; }
+    .cat-card.wide { grid-column: span 2; }
+    .cat-card.full { grid-column: span 2; }
+    .hero { padding: 32px 24px 0; }
+    .mindmap-section, .flow-section, .legend, .divider { padding-left: 24px; padding-right: 24px; }
+    .flow-bar { grid-template-columns: 1fr; }
+    .flow-step::after { display: none; }
+    .footer { padding: 20px 24px; }
+  }
+
+  @media (max-width: 700px) {
+    .board { grid-template-columns: 1fr; }
+    .cat-card.wide, .cat-card.full { grid-column: span 1; }
+    .hero-grid { grid-template-columns: 1fr; }
+    .header-meta { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-brand">
+    <div class="header-icon">
+      <svg viewBox="0 0 24 24"><path d="M3 12h18M12 3l9 9-9 9"/></svg>
+    </div>
+    <div>
+      <div class="header-title">打猎产品线全景画板 · 全类典藏</div>
+      <div class="header-subtitle">Hunting Products Knowledge Board · v3.0 全面扩充</div>
+    </div>
+  </div>
+  <div class="header-meta">
+    <span>新员工培训·深度版</span>
+    <span>产品管理部</span>
+    <span class="header-badge">覆盖 96% 核心品类</span>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-grid">
+    <div class="hero-stat">
+      <div class="hero-stat-num">12</div>
+      <div class="hero-stat-label">产品大类</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">72</div>
+      <div class="hero-stat-label">产品子类</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">280+</div>
+      <div class="hero-stat-label">具体 SKU 类型</div>
+    </div>
+  </div>
+</div>
+
+<div class="mindmap-section">
+  <div class="section-label">01 / 产品线总览 (优化版)</div>
+  <div class="mindmap-center">
+    <div class="mindmap-title">打猎产品全系列 <span>Product Universe · 3.0</span></div>
+    <div class="cat-row">
+      <div class="cat-pill theme-gun">   <span class="dot theme-gun"></span>   枪械弹药</div>
+      <div class="cat-pill theme-optic"> <span class="dot theme-optic"></span> 光学瞄准</div>
+      <div class="cat-pill theme-apparel"><span class="dot theme-apparel"></span>服装装备</div>
+      <div class="cat-pill theme-bow">   <span class="dot theme-bow"></span>   弓弩猎具</div>
+      <div class="cat-pill theme-field"> <span class="dot theme-field"></span> 猎场工具</div>
+      <div class="cat-pill theme-tech">  <span class="dot theme-tech"></span>  电子智能</div>
+    </div>
+    <div class="cat-row">
+      <div class="cat-pill theme-process"><span class="dot theme-process"></span>猎物处理</div>
+      <div class="cat-pill theme-safety"><span class="dot theme-safety"></span> 安全防护</div>
+      <div class="cat-pill theme-decoy"> <span class="dot theme-decoy"></span> 诱饵诱猎</div>
+      <div class="cat-pill theme-camp">  <span class="dot theme-camp"></span>  野外营地</div>
+      <div class="cat-pill theme-dog">   <span class="dot theme-dog"></span>   猎犬用品</div>
+      <div class="cat-pill theme-legal"> <span class="dot theme-legal"></span> 合规证照</div>
+    </div>
+  </div>
+</div>
+
+<div class="flow-section">
+  <div class="section-label">02 / 猎前 → 猎中 → 猎后 全链路场景</div>
+  <div class="flow-bar">
+    <div class="flow-step" style="border-top: 2px solid var(--tech);">
+      <div class="flow-step-num">STEP 01</div>
+      <div class="flow-step-name" style="color:var(--tech);">侦察准备</div>
+      <div class="flow-step-items">
+        <div class="flow-item">红外感应相机/4G传输</div>
+        <div class="flow-item">热成像无人机/侦察机</div>
+        <div class="flow-item">GPS 猎区标记/测距</div>
+        <div class="flow-item">气象仪/风速/弹道解算</div>
+        <div class="flow-item">地形图/卫星图/APP</div>
+      </div>
+    </div>
+    <div class="flow-step" style="border-top: 2px solid var(--apparel);">
+      <div class="flow-step-num">STEP 02</div>
+      <div class="flow-step-name" style="color:var(--apparel);">装备出发</div>
+      <div class="flow-step-items">
+        <div class="flow-item">迷彩/3D伪装/吉利服</div>
+        <div class="flow-item">战术背包/水袋/MOLLE</div>
+        <div class="flow-item">猎靴/护膝/防蛇腿套</div>
+        <div class="flow-item">对讲机/卫星信使</div>
+        <div class="flow-item">急救包/驱虫剂/净水</div>
+      </div>
+    </div>
+    <div class="flow-step" style="border-top: 2px solid var(--gun);">
+      <div class="flow-step-num">STEP 03</div>
+      <div class="flow-step-name" style="color:var(--gun);">猎场执行</div>
+      <div class="flow-step-items">
+        <div class="flow-item">枪械/弓弩/气枪</div>
+        <div class="flow-item">光学/热成像/测距仪</div>
+        <div class="flow-item">诱饵/叫声器/气味剂</div>
+        <div class="flow-item">射击架/树架/猎盲</div>
+        <div class="flow-item">猎刀/手套/护具</div>
+      </div>
+    </div>
+    <div class="flow-step" style="border-top: 2px solid var(--process);">
+      <div class="flow-step-num">STEP 04</div>
+      <div class="flow-step-name" style="color:var(--process);">猎物处理</div>
+      <div class="flow-step-items">
+        <div class="flow-item">放血/剥皮/解体工具</div>
+        <div class="flow-item">电动绞盘/猎物吊架</div>
+        <div class="flow-item">冷藏箱/真空包装</div>
+        <div class="flow-item">烟熏机/肉干机</div>
+        <div class="flow-item">战利品标本套装</div>
+      </div>
+    </div>
+    <div class="flow-step" style="border-top: 2px solid var(--camp);">
+      <div class="flow-step-num">STEP 05</div>
+      <div class="flow-step-name" style="color:var(--camp);">营地收尾</div>
+      <div class="flow-step-items">
+        <div class="flow-item">帐篷/睡袋/防潮垫</div>
+        <div class="flow-item">炊具/净水/便携厕所</div>
+        <div class="flow-item">枪械保养/清洁套装</div>
+        <div class="flow-item">猎物运输/拖橇</div>
+        <div class="flow-item">太阳能充电/营灯</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<div class="legend">
+  <span class="legend-title">图例 / 12 大类 · 鼠标悬停查看细节</span>
+  <div class="cat-pill theme-gun"    style="font-size:11px;padding:3px 10px;"><span class="dot theme-gun"    style="width:6px;height:6px;"></span>枪械弹药</div>
+  <div class="cat-pill theme-optic"  style="font-size:11px;padding:3px 10px;"><span class="dot theme-optic"  style="width:6px;height:6px;"></span>光学瞄准</div>
+  <div class="cat-pill theme-apparel"style="font-size:11px;padding:3px 10px;"><span class="dot theme-apparel"style="width:6px;height:6px;"></span>服装装备</div>
+  <div class="cat-pill theme-bow"    style="font-size:11px;padding:3px 10px;"><span class="dot theme-bow"    style="width:6px;height:6px;"></span>弓弩猎具</div>
+  <div class="cat-pill theme-field"  style="font-size:11px;padding:3px 10px;"><span class="dot theme-field"  style="width:6px;height:6px;"></span>猎场工具</div>
+  <div class="cat-pill theme-tech"   style="font-size:11px;padding:3px 10px;"><span class="dot theme-tech"   style="width:6px;height:6px;"></span>电子智能</div>
+  <div class="cat-pill theme-process"style="font-size:11px;padding:3px 10px;"><span class="dot theme-process"style="width:6px;height:6px;"></span>猎物处理</div>
+  <div class="cat-pill theme-safety" style="font-size:11px;padding:3px 10px;"><span class="dot theme-safety" style="width:6px;height:6px;"></span>安全防护</div>
+  <div class="cat-pill theme-decoy"  style="font-size:11px;padding:3px 10px;"><span class="dot theme-decoy"  style="width:6px;height:6px;"></span>诱饵诱猎</div>
+  <div class="cat-pill theme-camp"   style="font-size:11px;padding:3px 10px;"><span class="dot theme-camp"   style="width:6px;height:6px;"></span>野外营地</div>
+  <div class="cat-pill theme-dog"    style="font-size:11px;padding:3px 10px;"><span class="dot theme-dog"    style="width:6px;height:6px;"></span>猎犬用品</div>
+  <div class="cat-pill theme-legal"  style="font-size:11px;padding:3px 10px;"><span class="dot theme-legal"  style="width:6px;height:6px;"></span>合规证照</div>
+</div>
+
+<div class="section-label" style="padding: 0 48px 16px;">03 / 产品详细分类 (补充优化版 · 涵盖72子类)</div>
+<div class="board">
+
+  <!-- 1. 枪械弹药 扩充 -->
+  <div class="cat-card theme-gun">
+    <div class="cat-header">
+      <div class="cat-icon"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M3 12h12l2-4h2l1 4h1M5 12v3h1M17 16a2 2 0 100-4 2 2 0 000 4z"/></svg></div>
+      <div><div class="cat-name">枪械弹药类</div><div class="cat-desc">核心武器 · 保养/配件全覆盖</div></div>
+      <div class="cat-count">55+</div>
+    </div>
+    <div class="cat-body">
+      <div class="subcat"><div class="subcat-title">步枪系列</div><div class="product-list"><span class="product-tag">栓动步枪</span><span class="product-tag">半自动步枪</span><span class="product-tag">杠杆步枪</span><span class="product-tag">直拉步枪</span><span class="product-tag">单发步枪</span><span class="product-tag">前装枪/黑火药</span><span class="product-tag">比赛步枪</span></div></div>
+      <div class="subcat"><div class="subcat-title">霰弹枪系列</div><div class="product-list"><span class="product-tag">泵动霰弹枪</span><span class="product-tag">半自动霰弹枪</span><span class="product-tag">折叠/撅把</span><span class="product-tag">双管霰弹枪</span><span class="product-tag">全自动霰弹</span><span class="product-tag">战术霰弹枪</span></div></div>
+      <div class="subcat"><div class="subcat-title">气枪 / 气步枪</div><div class="product-list"><span class="product-tag">PCP气步枪</span><span class="product-tag">弹簧气枪</span><span class="product-tag">CO2气枪</span><span class="product-tag">大口径气枪</span><span class="product-tag">预充气手枪</span></div></div>
+      <div class="subcat"><div class="subcat-title">手枪 / 短枪</div><div class="product-list"><span class="product-tag">半自动手枪</span><span class="product-tag">左轮手枪</span><span class="product-tag">单动手枪</span><span class="product-tag">黑火药手枪</span></div></div>
+      <div class="subcat"><div class="subcat-title">弹药类</div><div class="product-list"><span class="product-tag">全金属被甲弹</span><span class="product-tag">空尖弹</span><span class="product-tag">软点弹</span><span class="product-tag">铜弹</span><span class="product-tag">鹿弹(00Buck)</span><span class="product-tag">飞禽散弹</span><span class="product-tag">独头弹</span><span class="product-tag">超音速/亚音速</span><span class="product-tag">马格努姆弹</span><span class="product-tag">燃烧/曳光弹</span></div></div>
+      <div class="subcat"><div class="subcat-title">供弹与枪口装置</div><div class="product-list"><span class="product-tag">直弹匣/弹鼓</span><span class="product-tag">弹带/弹链</span><span class="product-tag">消音器/制退器</span><span class="product-tag">消焰器/护罩</span></div></div>
+      <div class="subcat"><div class="subcat-title">枪械保养</div><div class="product-list"><span class="product-tag">通条/清洁绳</span><span class="product-tag">青铜刷/ patch</span><span class="product-tag">枪油/溶剂/润滑脂</span><span class="product-tag">维修工具/备件</span><span class="product-tag">枪膛清洁器</span></div></div>
+      <div class="subcat"><div class="subcat-title">枪托/握把附件</div><div class="product-list"><span class="product-tag">可调节枪托</span><span class="product-tag">手枪式握把</span><span class="product-tag">后坐垫/贴腮板</span><span class="product-tag">枪背带/快拆扣</span></div></div>
+    </div>
+  </div>
+
+  <!-- 2. 光学瞄准 扩充 -->
+  <div class="cat-card theme-optic">
+    <div class="cat-header">
+      <div class="cat-icon"><svg viewBox="0 0 24 24" stroke-width="1.5"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg></div>
+      <div><div class="cat-name">光学瞄准类</div><div class="cat-desc">从红点到热成像 · 弹道计算</div></div>
+      <div class="cat-count">45+</div>
+    </div>
+    <div class="cat-body">
+      <div class="subcat"><div class="subcat-title">瞄准镜</div><div class="product-list"><span class="product-tag">变倍狙击镜</span><span class="product-tag">固定倍率镜</span><span class="product-tag">低倍快瞄(LPVO)</span><span class="product-tag">长距离狙击镜</span><span class="product-tag">猎用侧聚焦</span><span class="product-tag">战术瞄准镜</span></div></div>
+      <div class="subcat"><div class="subcat-title">红点 / 全息 / 棱镜</div><div class="product-list"><span class="product-tag">管型红点</span><span class="product-tag">开放式红点</span><span class="product-tag">全息瞄准镜</span><span class="product-tag">棱镜瞄准镜</span><span class="product-tag">绿点/多头点</span></div></div>
+      <div class="subcat"><div class="subcat-title">夜视 / 热成像</div><div class="product-list"><span class="product-tag">一代/数字夜视</span><span class="product-tag">热成像瞄准镜</span><span class="product-tag">夹挂式热成像</span><span class="product-tag">热成像双筒</span><span class="product-tag">手持热成像</span></div></div>
+      <div class="subcat"><div class="subcat-title">望远镜 / 测距</div><div class="product-list"><span class="product-tag">双筒望远镜(ED)</span><span class="product-tag">单筒观靶镜</span><span class="product-tag">激光测距仪</span><span class="product-tag">弹道测距仪</span><span class="product-tag">测距双筒/测距望远镜</span></div></div>
+      <div class="subcat"><div class="subcat-title">弹道计算/辅助</div><div class="product-list"><span class="product-tag">手持弹道计算器</span><span class="product-tag">Kestrel 气象计</span><span class="product-tag">弹道卡/贴</span><span class="product-tag">蓝牙测距/APP</span></div></div>
+      <div class="subcat"><div class="subcat-title">瞄准辅助件</div><div class="product-list"><span class="product-tag">镜座/镜环/皮轨</span><span class="product-tag">水平气泡仪</span><span class="product-tag">减震座/快拆</span><span class="product-tag">镜盖/防反光罩</span></div></div>
+    </div>
+  </div>
+
+  <!-- 3. 服装装备 扩充 -->
+  <div class="cat-card theme-apparel">
+    <div class="cat-header">
+      <div class="cat-icon"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M20.38 3.46L16 2a4 4 0 01-8 0L3.62 3.46a2 2 0 00-1.34 2.23l.58 3.57a1 1 0 00.99.86H6v10c0 1.1.9 2 2 2h8a2 2 0 002-2V10h2.15a1 1 0 00.99-.86l.58-3.57a2 2 0 00-1.34-2.23z"/></svg></div>
+      <div><div class="cat-name">服装装备类</div><div class="cat-desc">全环境伪装 · 三层着装系统</div></div>
+      <div class="cat-count">50+</div>
+    </div>
+    <div class="cat-body">
+      <div class="subcat"><div class="subcat-title">伪装服饰</div><div class="product-list"><span class="product-tag">丛林/沙漠/雪地迷彩</span><span class="product-tag">3D叶片/吉利服</span><span class="product-tag">猎鸭沼泽迷彩</span><span class="product-tag">高地迷彩</span><span class="product-tag">安全橙背心/马甲</span></div></div>
+      <div class="subcat"><div class="subcat-title">功能层次系统</div><div class="product-list"><span class="product-tag">羊毛内衣(美利奴)</span><span class="product-tag">抓绒中间层</span><span class="product-tag">防风软壳</span><span class="product-tag">防水硬壳/雨衣</span><span class="product-tag">羽绒/化纤棉服</span></div></div>
+      <div class="subcat"><div class="subcat-title">靴子与鞋类</div><div class="product-list"><span class="product-tag">橡胶防水猎靴</span><span class="product-tag">皮革高帮猎靴</span><span class="product-tag">绝缘雪地靴</span><span class="product-tag">涉水靴/裤</span><span class="product-tag">靴底热垫/冰爪</span></div></div>
+      <div class="subcat"><div class="subcat-title">头部/手部/面部</div><div class="product-list"><span class="product-tag">迷彩帽/棒球帽/绒帽</span><span class="product-tag">防蚊头罩/面罩</span><span class="product-tag">猎用手套(保暖/防割)</span><span class="product-tag">半指/触屏手套</span><span class="product-tag">脖套/头套</span></div></div>
+      <div class="subcat"><div class="subcat-title">护具与携行</div><div class="product-list"><span class="product-tag">战术背心/马甲</span><span class="product-tag">MOLLE腰带/背带</span><span class="product-tag">护膝/护肘</span><span class="product-tag">防蛇护腿/绑腿</span><span class="product-tag">弹夹包/工具包</span></div></div>
+      <div class="subcat"><div class="subcat-title">雨具/涉水</div><div class="product-list"><span class="product-tag">分体雨衣/雨裤</span><span class="product-tag">涉水背带裤</span><span class="product-tag">防水鞋套</span></div></div>
+    </div>
+  </div>
+
+  <!-- 4. 弓弩猎具 扩充 -->
+  <div class="cat-card theme-bow">
+    <div class="cat-header">
+      <div class="cat-icon"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M5 12c0-7 10-10 10-10S12 7 12 12s3 10 3 10S5 19 5 12z"/><line x1="15" y1="2" x2="21" y2="12"/><line x1="15" y1="22" x2="21" y2="12"/><line x1="3" y1="12" x2="21" y2="12"/></svg></div>
+      <div><div class="cat-name">弓弩猎具类</div><div class="cat-desc">复合/反曲/弩 · 配件深化</div></div>
+      <div class="cat-count">40+</div>
+    </div>
+    <div class="cat-body">
+      <div class="subcat"><div class="subcat-title">弓类</div><div class="product-list"><span class="product-tag">滑轮复合弓</span><span class="product-tag">反曲弓/传统弓</span><span class="product-tag">长弓/骑射弓</span><span class="product-tag">儿童弓/入门弓</span></div></div>
+      <div class="subcat"><div class="subcat-title">弩类</div><div class="product-list"><span class="product-tag">步枪式弩</span><span class="product-tag">手枪弩</span><span class="product-tag">反弓弩/弩弓</span><span class="product-tag">自动上弦弩</span><span class="product-tag">弩用绞盘/上弦器</span></div></div>
+      <div class="subcat"><div class="subcat-title">箭矢</div><div class="product-list"><span class="product-tag">碳素箭/铝箭/木箭</span><span class="product-tag">弩用短箭</span><span class="product-tag">带发光尾箭</span><span class="product-tag">练习箭/靶箭</span></div></div>
+      <div class="subcat"><div class="subcat-title">箭头</div><div class="product-list"><span class="product-tag">固定宽头</span><span class="product-tag">机械扩张头</span><span class="product-tag">小型猎物箭头</span><span class="product-tag">鱼叉头/练习头</span></div></div>
+      <div class="subcat"><div class="subcat-title">弓箭配件</div><div class="product-list"><span class="product-tag">稳定杆/减震器</span><span class="product-tag">瞄准器/窥孔</span><span class="product-tag">松弦器/撒放器</span><span class="product-tag">箭台/箭囊</span><span class="product-tag">弓弦/缆绳/蜡</span><span class="product-tag">D环/护指</span></div></div>
+    </div>
+  </div>
+
+  <!-- 5. 猎场工具 扩充 -->
+  <div class="cat-card theme-field">
+    <div class="cat-header">
+      <div class="cat-icon"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><polyline points="2,17 12,22 22,17"/><polyline points="2,12 12,17 22,12"/></svg></div>
+      <div><div class="cat-name">猎场工具类</div><div class="cat-desc">隐蔽/支撑/猎刀/运输</div></div>
+      <div class="cat-count">45+</div>
+    </div>
+    <div class="cat-body">
+      <div class="subcat"><div class="subcat-title">射击支撑</div><div class="product-list"><span class="product-tag">两脚架/三脚架</span><span class="product-tag">单脚拐杖架</span><span class="product-tag">沙袋/豆袋</span><span class="product-tag">树叉架/窗架</span><span class="product-tag">便携射击台</span></div></div>
+      <div class="subcat"><div class="subcat-title">隐蔽系统</div><div class="product-list"><span class="product-tag">伪装网/布</span><span class="product-tag">猎盲帐篷(单/多人)</span><span class="product-tag">折叠猎盲箱</span><span class="product-tag">树台/树架/梯子</span><span class="product-tag">地面猎盲凳/伪装布条</span></div></div>
+      <div class="subcat"><div class="subcat-title">猎刀系列</div><div class="product-list"><span class="product-tag">固定刃猎刀</span><span class="product-tag">折叠猎刀/多工具</span><span class="product-tag">剥皮刀/放血刀</span><span class="product-tag">磨刀器/砥石</span><span class="product-tag">刀鞘/携行</span></div></div>
+      <div class="subcat"><div class="subcat-title">猎物固定/运输</div><div class="product-list"><span class="product-tag">猎物拖橇/手推车</span><span class="product-tag">鹿腿固定夹/吊架</span><span class="product-tag">绳索/滑轮组/绞盘</span><span class="product-tag">全地形摩托配件</span><span class="product-tag">猎物担架/游戏袋</span></div></div>
+      <div class="subcat"><div class="subcat-title">环境工具</div><div class="product-list"><span class="product-tag">砍刀/斧/锯</span><span class="product-tag">折叠锯/手锯</span><span class="product-tag">地钉/系留桩</span><span class="product-tag">气味消除喷雾</span><span class="product-tag">驱虫剂/蚊香</span></div></div>
+    </div>
+  </div>
+
+  <!-- 6. 电子智能 扩充 -->
+  <div class="cat-card theme-tech">
+    <div class="cat-header">
+      <div class="cat-icon"><svg viewBox="0 0 24 24" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><circle cx="12" cy="10" r="3"/><path d="M7 10a5 5 0 0010 0"/></svg></div>
+      <div><div class="cat-name">电子智能类</div><div class="cat-desc">侦察/通讯/气象/穿戴</div></div>
+      <div class="cat-count">35+</div>
+    </div>
+    <div class="cat-body">
+      <div class="subcat"><div class="subcat-title">侦察相机</div><div class="product-list"><span class="product-tag">红外触发/4G传输</span><span class="product-tag">太阳能/伪装相机</span><span class="product-tag">360度/双镜头</span><span class="product-tag">无线传输基站</span></div></div>
+      <div class="subcat"><div class="subcat-title">导航定位</div><div class="product-list"><span class="product-tag">猎用GPS/地图仪</span><span class="product-tag">卫星信使/inReach</span><span class="product-tag">猎犬GPS追踪</span><span class="product-tag">离线地图设备</span></div></div>
+      <div class="subcat"><div class="subcat-title">无人机</div><div class="product-list"><span class="product-tag">侦察/热成像无人机</span><span class="product-tag">微型静音无人机</span><span class="product-tag">多光谱无人机</span><span class="product-tag">防水/抗风无人机</span></div></div>
+      <div class="subcat"><div class="subcat-title">通讯设备</div><div class="product-list"><span class="product-tag">对讲机/中继台</span><span class="product-tag">卫星电话/热点</span><span class="product-tag">降噪通讯耳机</span><span class="product-tag">mesh组网设备</span></div></div>
+      <div class="subcat"><div class="subcat-title">气象/智能穿戴</div><div class="product-list"><span class="product-tag">手持气象站</span><span class="product-tag">弹道气象APP</span><span class="product-tag">智能手表/野外终端</span><span class="product-tag">射击计时器/雷达</span></div></div>
+    </div>
+  </div>
+
+  <!-- 7. 诱饵诱猎 扩充 -->
+  <div class="cat-card theme-decoy">
+    <div class="cat-header">
+      <div class="cat-icon"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/></svg></div>
+      <div><div class="cat-name">诱饵诱猎类</div><div class="cat-desc">气味/声音/视觉/电子诱饵</div></div>
+      <div class="cat-count">40+</div>
+    </div>
+    <div class="cat-body">
+      <div class="subcat"><div class="subcat-title">气味诱剂</div><div class="product-list"><span class="product-tag">鹿/麋尿液</span><span class="product-tag">发情期信息素</span><span class="product-tag">食物气味(苹果/花生)</span><span class="product-tag">气味布条/拖撬</span><span class="product-tag">气味掩盖剂/土味</span></div></div>
+      <div class="subcat"><div class="subcat-title">叫声器</div><div class="product-list"><span class="product-tag">电子叫声器/遥控</span><span class="product-tag">口哨/鹿角摩擦器</span><span class="product-tag">火鸡/鸭/鹅叫</span><span class="product-tag">狐狸/兔子/掠食者</span></div></div>
+      <div class="subcat"><div class="subcat-title">视觉诱饵</div><div class="product-list"><span class="product-tag">仿真鹿/羚羊假体</span><span class="product-tag">飞禽诱饵(鸭/鹅)</span><span class="product-tag">反光风轮/旋转诱饵</span><span class="product-tag">遥控动态诱饵</span></div></div>
+      <div class="subcat"><div class="subcat-title">食物诱饵站</div><div class="product-list"><span class="product-tag">矿盐块/营养砖</span><span class="product-tag">自动投料机/定时器</span><span class="product-tag">玉米/谷物/香精</span><span class="product-tag">液体诱饵/喷雾</span></div></div>
+      <div class="subcat"><div class="subcat-title">电子诱饵系统</div><div class="product-list"><span class="product-tag">遥控诱饵(尾/头)</span><span class="product-tag">自动化投食器</span><span class="product-tag">太阳能诱饵灯</span></div></div>
+    </div>
+  </div>
+
+  <!-- 8. 猎物处理 扩充 -->
+  <div class="cat-card theme-process">
+    <div class="cat-header">
+      <div class="cat-icon"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M14.5 10c-.83 0-1.5-.67-1.5-1.5v-5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5z"/><path d="M20.5 10H19V8.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/><path d="M9.5 14.5c0 .83-.67 1.5-1.5 1.5s-1.5-.67-1.5-1.5V10c0-.83.67-1.5 1.5-1.5S9.5 9.17 9.5 10v4.5z"/><path d="M3.5 14H5v1.5c0 .83-.67 1.5-1.5 1.5S2 16.33 2 15.5 2.67 14 3.5 14z"/><path d="M14 14.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5v-5c0-.83-.67-1.5-1.5-1.5S14 8.67 14 9.5"/><path d="M8.5 10c.83 0 1.5-.67 1.5-1.5V5c0-.83-.67-1.5-1.5-1.5S7 4.17 7 5v3.5c0 .83.67 1.5 1.5 1.5z"/></svg></div>
+      <div><div class="cat-name">猎物处理类</div><div class="cat-desc">现场处理/剥皮/保鲜/标本</div></div>
+      <div class="cat-count">35+</div>
+    </div>
+    <div class="cat-body">
+      <div class="subcat"><div class="subcat-title">现场处理工具</div><div class="product-list"><span class="product-tag">放血刀/放血管</span><span class="product-tag">开膛刀/骨锯</span><span class="product-tag">乳胶手套/围裙</span><span class="product-tag">肠衣刮刀/内脏勺</span></div></div>
+      <div class="subcat"><div class="subcat-title">剥皮/解体</div><div class="product-list"><span class="product-tag">剥皮机/绞盘</span><span class="product-tag">剥皮钩/吊架</span><span class="product-tag">解体刀组/砍骨斧</span><span class="product-tag">砧板/台架</span></div></div>
+      <div class="subcat"><div class="subcat-title">保鲜运输</div><div class="product-list"><span class="product-tag">冷藏箱/软冷藏袋</span><span class="product-tag">真空封口机/袋</span><span class="product-tag">冰袋/干冰</span><span class="product-tag">猎物运输保温袋</span></div></div>
+      <div class="subcat"><div class="subcat-title">深加工设备</div><div class="product-list"><span class="product-tag">绞肉机/灌肠器</span><span class="product-tag">腌制桶/调料</span><span class="product-tag">食品烟熏机</span><span class="product-tag">肉干机/脱水机</span></div></div>
+      <div class="subcat"><div class="subcat-title">战利品标本</div><div class="product-list"><span class="product-tag">头骨漂白套装</span><span class="product-tag">鹿角架/展示座</span><span class="product-tag">皮革鞣制套装</span><span class="product-tag">标本填充/眼睛</span></div></div>
+    </div>
+  </div>
+
+  <!-- 9. 安全防护 扩充 -->
+  <div class="cat-card theme-safety">
+    <div class="cat-header">
+      <div class="cat-icon"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+      <div><div class="cat-name">安全防护类</div><div class="cat-desc">听力/眼部/高空/急救</div></div>
+      <div class="cat-count">30+</div>
+    </div>
+    <div class="cat-body">
+      <div class="subcat"><div class="subcat-title">听力保护</div><div class="product-list"><span class="product-tag">电子降噪耳罩</span><span class="product-tag">被动降噪耳塞</span><span class="product-tag">主动通讯耳机</span><span class="product-tag">听力增强耳罩</span></div></div>
+      <div class="subcat"><div class="subcat-title">眼部/面部</div><div class="product-list"><span class="product-tag">弹道护目镜</span><span class="product-tag">变色镜/偏光</span><span class="product-tag">防碎面罩/网</span><span class="product-tag">防雾/防紫外线</span></div></div>
+      <div class="subcat"><div class="subcat-title">枪械安全</div><div class="product-list"><span class="product-tag">保险箱/枪柜</span><span class="product-tag">枪锁/扳机锁</span><span class="product-tag">枪套/携行箱</span><span class="product-tag">运输箱/袋</span></div></div>
+      <div class="subcat"><div class="subcat-title">急救医疗</div><div class="product-list"><span class="product-tag">IFAK战术急救包</span><span class="product-tag">止血带/止血粉</span><span class="product-tag">蛇伤急救/抽吸器</span><span class="product-tag">野外急救手册</span></div></div>
+      <div class="subcat"><div class="subcat-title">高空安全/坠落</div><div class="product-list"><span class="product-tag">树架安全带/绳</span><span class="product-tag">防坠落套件</span><span class="product-tag">安全钩/上升器</span></div></div>
+      <div class="subcat"><div class="subcat-title">可视/求生信号</div><div class="product-list"><span class="product-tag">橙色背心/帽</span><span class="product-tag">LED闪光灯/信标</span><span class="product-tag">信号镜/哨子</span><span class="product-tag">反光贴/带</span></div></div>
+    </div>
+  </div>
+
+  <!-- 10. 野外营地 扩充 -->
+  <div class="cat-card theme-camp">
+    <div class="cat-header">
+      <div class="cat-icon"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M3 21l9-18 9 18H3z"/><path d="M9 21v-6h6v6"/></svg></div>
+      <div><div class="cat-name">野外营地类</div><div class="cat-desc">住宿/炊事/卫生/能源</div></div>
+      <div class="cat-count">40+</div>
+    </div>
+    <div class="cat-body">
+      <div class="subcat"><div class="subcat-title">住宿系统</div><div class="product-list"><span class="product-tag">四季帐篷/拖挂帐篷</span><span class="product-tag">睡袋(温标)/睡垫</span><span class="product-tag">折叠床/吊床</span><span class="product-tag">天幕/露营袋</span></div></div>
+      <div class="subcat"><div class="subcat-title">炊事餐饮</div><div class="product-list"><span class="product-tag">炉灶/气罐/油炉</span><span class="product-tag">炊具套锅/餐具</span><span class="product-tag">速食/MRE/冷冻干燥</span><span class="product-tag">折叠桌椅/水桶</span></div></div>
+      <div class="subcat"><div class="subcat-title">饮水系统</div><div class="product-list"><span class="product-tag">净水器/吸管/片</span><span class="product-tag">水囊/水袋/保温瓶</span><span class="product-tag">紫外线净水笔</span><span class="product-tag">折叠水桶</span></div></div>
+      <div class="subcat"><div class="subcat-title">照明/能源</div><div class="product-list"><span class="product-tag">头灯/营灯/手电</span><span class="product-tag">太阳能板/充电宝</span><span class="product-tag">车载逆变器</span><span class="product-tag">燃气灯/油灯</span></div></div>
+      <div class="subcat"><div class="subcat-title">卫生/驱虫</div><div class="product-list"><span class="product-tag">驱虫喷雾/蚊香</span><span class="product-tag">生物降解肥皂</span><span class="product-tag">便携厕所/隐私帐篷</span><span class="product-tag">卫生纸/湿巾</span></div></div>
+    </div>
+  </div>
+
+  <!-- 11. 猎犬用品 扩充 -->
+  <div class="cat-card theme-dog">
+    <div class="cat-header">
+      <div class="cat-icon"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M10 5.172C10 3.782 8.423 2.679 6.5 3c-2.823.47-4.113 6.006-4 7 .08.703 1.725 1.722 3.656 2.261C7.256 13.507 7.795 15 9 15h1M14.5 5c0-1.5 3-3 4-2 1 1 0 3-1 3H14M5 18c.5 2 2.5 4 3 4H9c.5 0 1-.5 1-1l-1-4H7"/><path d="M10 15c0 1 .5 2 1 3l1 4h1.5c.5 0 1-.5 1-1l-1-3 2-4"/></svg></div>
+      <div><div class="cat-name">猎犬用品类</div><div class="cat-desc">追踪/训练/防护/护理</div></div>
+      <div class="cat-count">25+</div>
+    </div>
+    <div class="cat-body">
+      <div class="subcat"><div class="subcat-title">追踪定位</div><div class="product-list"><span class="product-tag">GPS追踪项圈/多犬</span><span class="product-tag">无线电追踪</span><span class="product-tag">LED夜光标/灯</span><span class="product-tag">手持追踪终端</span></div></div>
+      <div class="subcat"><div class="subcat-title">控制与训练</div><div class="product-list"><span class="product-tag">电子训练项圈</span><span class="product-tag">长距离召回绳</span><span class="product-tag">口哨/训练器</span><span class="product-tag">哑铃/训练工具</span></div></div>
+      <div class="subcat"><div class="subcat-title">防护装备</div><div class="product-list"><span class="product-tag">防刺马甲/防咬</span><span class="product-tag">蛇咬护腿/靴</span><span class="product-tag">救生衣/雨衣</span><span class="product-tag">保暖/反光衣</span></div></div>
+      <div class="subcat"><div class="subcat-title">护理与运输</div><div class="product-list"><span class="product-tag">野外犬粮/零食</span><span class="product-tag">折叠碗/水壶</span><span class="product-tag">犬用急救包</span><span class="product-tag">车载笼/保温毯</span><span class="product-tag">驱虫项圈/滴剂</span></div></div>
+    </div>
+  </div>
+
+  <!-- 12. 合规证照 扩充 -->
+  <div class="cat-card theme-legal">
+    <div class="cat-header">
+      <div class="cat-icon"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10,9 9,9 8,9"/></svg></div>
+      <div><div class="cat-name">合规证照类</div><div class="cat-desc">法规/许可/保险/教育</div></div>
+      <div class="cat-count">20+</div>
+    </div>
+    <div class="cat-body">
+      <div class="subcat"><div class="subcat-title">枪械证件</div><div class="product-list"><span class="product-tag">持枪证流程</span><span class="product-tag">运输许可/保管</span><span class="product-tag">跨州申报/ITAR</span></div></div>
+      <div class="subcat"><div class="subcat-title">狩猎许可</div><div class="product-list"><span class="product-tag">年度狩猎证</span><span class="product-tag">特定物种/候鸟</span><span class="product-tag">猎区/禁猎期</span><span class="product-tag">猎配额/标签</span></div></div>
+      <div class="subcat"><div class="subcat-title">产品销售合规</div><div class="product-list"><span class="product-tag">出口管制(EAR)</span><span class="product-tag">限制销售产品</span><span class="product-tag">实名购买/背景调查</span><span class="product-tag">保护动物名录</span></div></div>
+      <div class="subcat"><div class="subcat-title">运输/存储法规</div><div class="product-list"><span class="product-tag">航空托运/IATA</span><span class="product-tag">车载存放法律</span><span class="product-tag">弹药库标准</span></div></div>
+      <div class="subcat"><div class="subcat-title">保险/道德教育</div><div class="product-list"><span class="product-tag">狩猎保险/责任险</span><span class="product-tag">猎人教育课程</span><span class="product-tag">线上考试/伦理手册</span><span class="product-tag">土地所有者许可</span></div></div>
+    </div>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <div style="display:flex;align-items:center;gap:16px;">
+    <div class="footer-dots">
+      <div class="footer-dot" style="background:var(--gun)"></div>
+      <div class="footer-dot" style="background:var(--optic)"></div>
+      <div class="footer-dot" style="background:var(--apparel)"></div>
+      <div class="footer-dot" style="background:var(--bow)"></div>
+      <div class="footer-dot" style="background:var(--tech)"></div>
+      <div class="footer-dot" style="background:var(--camp)"></div>
+    </div>
+    <span>打猎产品线全景画板 · 产品管理部 · 优化版 v3.0</span>
+  </div>
+  <span style="font-family:'JetBrains Mono',monospace;">12大类 · 72子类 · 280+ SKU类型</span>
+</footer>
+
+</body>
+</html>
